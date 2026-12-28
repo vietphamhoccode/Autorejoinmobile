@@ -1,0 +1,11 @@
+{
+  "package": "",
+  "backend": "auto",
+  "place_id": 2753915549,
+  "vip_link": "",
+  "minutes": 60,
+  "mode": "loop",
+  "auto_reconnect": true,
+  "scan_seconds": 12,
+  "cooldown_seconds": 45
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autorejoinmobile"
+version = "1.0.0"
+description = "Termux & Android ADB/Shizuku/root Roblox auto-rejoin and OCR reconnect monitor"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "Pillow>=9.0.0",
+]
+
+[project.scripts]
+autorejoin = "autorejoin.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["autorejoin*"]
