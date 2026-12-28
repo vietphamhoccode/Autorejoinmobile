@@ -59,9 +59,11 @@ install_deps() {
         fi
         if (( ${#need[@]} > 0 )); then
             echo "Cài đặt all-in-one (Termux): ${need[*]}"
+            export DEBIAN_FRONTEND=noninteractive
+            dpkg --configure -a --force-confdef --force-confold >/dev/null 2>&1 || :
             pkg update -y
-            pkg upgrade -y
-            pkg install -y "${need[@]}"
+            pkg upgrade -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold"
+            pkg install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" "${need[@]}"
         fi
         return 0
     fi
@@ -75,8 +77,8 @@ install_deps() {
     if (( missing_sys )) || ! "$(find_python)" -c "import PIL.Image" >/dev/null 2>&1; then
         if command -v apt-get >/dev/null 2>&1; then
             echo "Cài đặt all-in-one (apt)..."
-            run_priv apt-get update -y
-            run_priv apt-get install -y bash coreutils grep python3 python3-pip python3-pil tesseract-ocr android-tools-adb git curl
+            run_priv env DEBIAN_FRONTEND=noninteractive apt-get update -y
+            run_priv env DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" bash coreutils grep python3 python3-pip python3-pil tesseract-ocr android-tools-adb git curl
         elif command -v dnf >/dev/null 2>&1; then
             echo "Cài đặt all-in-one (dnf)..."
             run_priv dnf install -y bash coreutils grep python3 python3-pip python3-pillow tesseract android-tools git curl
