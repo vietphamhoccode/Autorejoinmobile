@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
@@ -180,6 +181,17 @@ def menu(c):
     def accent(text):
         return f"\033[1;96m{text}\033[0m" if color else text
 
+    def flush_input():
+        if not sys.stdin.isatty():
+            return
+        try:
+            import termios
+
+            time.sleep(0.05)
+            termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+        except (ImportError, OSError):
+            pass
+
     message = ""
     while True:
         rows = targets(c)
@@ -199,6 +211,7 @@ def menu(c):
         print("  ────────────────────────────────")
         if message:
             print("  " + message)
+        flush_input()
         choice = input("  Chọn 1–4  › ").strip()
         try:
             if choice == "4":
@@ -206,14 +219,17 @@ def menu(c):
                     raise ValueError("Chọn mục 1 để thêm package trước")
                 return
             if choice == "1":
+                flush_input()
                 value = input("  Package (vd: com.roblox.client), cách nhau dấu phẩy › ")
             elif choice == "2":
+                flush_input()
                 value = input("  Số phút chung (Enter = 60) › ")
             elif choice == "3":
                 if not rows:
                     raise ValueError("Cần cấu hình package trước")
                 print("  Theo thứ tự app ở trên, cách nhau bằng dấu phẩy.")
                 print("  Vị trí trống = công khai. Enter = xóa tất cả VIP.")
+                flush_input()
                 value = input("  Link VIP › ")
             else:
                 raise ValueError("Chọn từ 1 đến 4")
