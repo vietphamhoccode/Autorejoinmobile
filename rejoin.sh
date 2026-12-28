@@ -56,7 +56,11 @@ check_ocr(){
     if [[ $watch == 1 ]]; then
         command -v tesseract >/dev/null || fail "Thiếu OCR. Chạy pkg install tesseract"
         python -c 'import PIL.Image' || fail "Chạy pkg install python-pillow"
-        tesseract --list-langs 2>/dev/null | grep -qx eng || fail "Thiếu dữ liệu OCR eng."
+        local tess_dir
+        tess_dir=$(dirname "$helper")
+        tesseract --list-langs 2>/dev/null | grep -qx eng ||
+            { [[ -f "$tess_dir/vie.traineddata" ]] && tesseract --tessdata-dir "$tess_dir" --list-langs 2>/dev/null | grep -qx vie; } ||
+            fail "Thiếu dữ liệu OCR (eng/vie)."
     fi
 }
 backend(){
