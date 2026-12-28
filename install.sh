@@ -150,6 +150,22 @@ if [[ $src != "$(cd "$dest" && pwd -P)" ]]; then
     [[ -f "$dest/config.json" ]] || cp "$src/config.json" "$dest/config.json"
 fi
 
+if [[ ${REJOIN_SKIP_DEPS:-0} != 1 ]]; then
+    if [[ ! -s "$dest/vie.traineddata" ]] && command -v curl >/dev/null 2>&1; then
+        echo "Đang tải vie.traineddata..."
+        curl -fsSL "$REPO_URL/raw/$BRANCH/vie.traineddata" -o "$dest/vie.traineddata" || :
+    fi
+    if command -v tesseract >/dev/null 2>&1 && ! tesseract --list-langs 2>&1 | grep -qx eng; then
+        tess_sys="$PREFIX/share/tessdata"
+        if [[ -d $tess_sys && -w $tess_sys ]] || mkdir -p "$tess_sys" 2>/dev/null; then
+            if command -v curl >/dev/null 2>&1; then
+                echo "Thiếu dữ liệu OCR eng — đang tải tự động..."
+                curl -fsSL "https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata" -o "$tess_sys/eng.traineddata" || :
+            fi
+        fi
+    fi
+fi
+
 py_cmd=$(find_python)
 "$py_cmd" "$dest/monitor.py" validate
 
