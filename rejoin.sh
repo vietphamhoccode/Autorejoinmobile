@@ -58,8 +58,8 @@ check_ocr(){
         python -c 'import PIL.Image' || fail "Chạy pkg install python-pillow"
         local tess_dir
         tess_dir=$(dirname "$helper")
-        tesseract --list-langs 2>/dev/null | grep -qx eng ||
-            { [[ -f "$tess_dir/vie.traineddata" ]] && tesseract --tessdata-dir "$tess_dir" --list-langs 2>/dev/null | grep -qx vie; } ||
+        [[ -s "$tess_dir/vie.traineddata" ]] ||
+            tesseract --list-langs 2>&1 | grep -qx eng ||
             fail "Thiếu dữ liệu OCR (eng/vie)."
     fi
 }
