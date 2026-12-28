@@ -51,9 +51,16 @@ install_deps() {
         if ! find_python >/dev/null 2>&1 || ! "$(find_python)" -c "import PIL.Image" >/dev/null 2>&1; then
             need+=("python-pillow")
         fi
+        if command -v adb >/dev/null 2>&1 && ! adb version >/dev/null 2>&1; then
+            need+=("libc++" "android-tools")
+        fi
+        if command -v tesseract >/dev/null 2>&1 && ! tesseract --version >/dev/null 2>&1; then
+            need+=("libc++" "tesseract")
+        fi
         if (( ${#need[@]} > 0 )); then
             echo "Cài đặt all-in-one (Termux): ${need[*]}"
             pkg update -y
+            pkg upgrade -y
             pkg install -y "${need[@]}"
         fi
         return 0

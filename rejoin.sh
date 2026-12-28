@@ -95,7 +95,12 @@ backend(){
                 fi
             fi
         fi
-        [[ $serial =~ ^127\.0\.0\.1:[0-9]{1,5}$ ]] || fail "Cần đúng một kết nối adb connect 127.0.0.1:CỔNG trên máy."
+        [[ $serial =~ ^127\.0\.0\.1:[0-9]{1,5}$ ]] || {
+            if command -v su >/dev/null 2>&1; then
+                fail "Chưa có kết nối ADB 127.0.0.1:CỔNG. Nếu dùng máy root (UGPhone), cấp root cho Termux rồi chạy: rejoinon root"
+            fi
+            fail "Cần đúng một kết nối adb connect 127.0.0.1:CỔNG trên máy."
+        }
         export REJOIN_SERIAL="$serial"
         cmd=(adb -s "$serial" shell) ;;
       su)
