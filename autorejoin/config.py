@@ -206,7 +206,7 @@ def menu(c):
                     raise ValueError("Chọn mục 1 để thêm package trước")
                 return
             if choice == "1":
-                value = input("  Package, cách nhau bằng dấu phẩy › ")
+                value = input("  Package (vd: com.roblox.client), cách nhau dấu phẩy › ")
             elif choice == "2":
                 value = input("  Số phút chung (Enter = 60) › ")
             elif choice == "3":
@@ -214,12 +214,7 @@ def menu(c):
                     raise ValueError("Cần cấu hình package trước")
                 print("  Theo thứ tự app ở trên, cách nhau bằng dấu phẩy.")
                 print("  Vị trí trống = công khai. Enter = xóa tất cả VIP.")
-                if sys.stdin.isatty():
-                    from getpass import getpass
-
-                    value = getpass("  Link VIP (ẩn) › ")
-                else:
-                    value = input("  Link VIP › ")
+                value = input("  Link VIP › ")
             else:
                 raise ValueError("Chọn từ 1 đến 4")
             updated = edit_config(c, choice, value)

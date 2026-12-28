@@ -63,8 +63,9 @@ backend(){
     mode=${REJOIN_MODE:-$backend_pref}
     if [[ $mode == auto ]]; then
         if command -v rish >/dev/null || [[ -f "$HOME/rish" ]]; then mode=rish
+        elif command -v su >/dev/null && [[ $(timeout 3 su -c 'id -u' 2>/dev/null) == 0 ]]; then mode=su
         elif command -v adb >/dev/null; then mode=adb
-        else fail "Cần Shizuku + rish hoặc adb không dây. Máy root dùng REJOIN_MODE=su."; fi
+        else fail "Cần Shizuku + rish, adb không dây hoặc quyền root (su)."; fi
     fi
     case $mode in
       rish)
