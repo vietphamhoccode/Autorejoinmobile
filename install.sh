@@ -83,8 +83,12 @@ install_deps() {
             echo "Cài đặt all-in-one (Homebrew)..."
             brew install python tesseract android-platform-tools git curl
         else
-            echo "Không nhận diện được trình quản lý gói. Hãy cài sẵn python3, pillow, tesseract, adb." >&2
-            exit 1
+            if find_python >/dev/null 2>&1; then
+                echo "Bỏ qua cài gói hệ thống (không có trình quản lý gói được hỗ trợ)."
+            else
+                echo "Không nhận diện được trình quản lý gói. Hãy cài sẵn python3, pillow, tesseract, adb." >&2
+                exit 1
+            fi
         fi
     fi
 
