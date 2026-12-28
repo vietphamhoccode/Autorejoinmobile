@@ -94,6 +94,14 @@ backend(){
                     fi
                 fi
             fi
+            if [[ -z $serial ]] && command -v su >/dev/null && [[ $(timeout 3 su -c 'id -u' 2>/dev/null) == 0 ]]; then
+                su -c 'setprop service.adb.tcp.port 5555 && stop adbd && start adbd' >/dev/null 2>&1 || :
+                sleep 1
+                timeout 8 adb connect 127.0.0.1:5555 >/dev/null 2>&1 || :
+                if [[ $(timeout 5 adb -s 127.0.0.1:5555 get-state 2>/dev/null) == device ]]; then
+                    serial=127.0.0.1:5555
+                fi
+            fi
         fi
         [[ $serial =~ ^127\.0\.0\.1:[0-9]{1,5}$ ]] || {
             if command -v su >/dev/null 2>&1; then
@@ -401,13 +409,19 @@ case $1 in
         REJOIN_BANNER="$(banner)" python "$helper" menu || exit $?
         if [[ -t 1 ]]; then printf '\033[2J\033[H'; fi
         exec bash "$self" _worker multi ;;
-    root|auto)
+    root|adb|auto)
         active && fail "Nhấn Ctrl+C hoặc chạy rejoinon stop trước khi đổi quyền."
         if [[ $1 == root ]]; then
             REJOIN_MODE=su
             backend
             python "$helper" set backend su || exit 1
             echo "Đã lưu chế độ root. Không cần ADB."
+        elif [[ $1 == adb ]]; then
+            REJOIN_MODE=adb
+            backend
+            echo "$serial" > "$dir/last-adb"
+            python "$helper" set backend adb || exit 1
+            echo "Đã bật và lưu chế độ ADB ($serial)."
         else
             python "$helper" set backend auto || exit 1
             echo "Đã chuyển về chế độ tự chọn rish hoặc ADB."

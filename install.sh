@@ -183,8 +183,8 @@ cat > "$tmp" <<LAUNCH
 export PATH="$PREFIX/bin:\$PATH"
 case \${1:-} in
     '') exec bash "\$HOME/rejoin/rejoin.sh" menu ;;
-    root|auto|packages|use|check|status|stop) exec bash "\$HOME/rejoin/rejoin.sh" "\$@" ;;
-    *) echo 'rejoinon [root | auto | packages | use PACKAGE | check | status | stop]' >&2; exit 1 ;;
+    root|adb|auto|packages|use|check|status|stop) exec bash "\$HOME/rejoin/rejoin.sh" "\$@" ;;
+    *) echo 'rejoinon [root | adb | auto | packages | use PACKAGE | check | status | stop]' >&2; exit 1 ;;
 esac
 LAUNCH
 chmod 700 "$tmp"
