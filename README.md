@@ -6,7 +6,7 @@ Chạy trên điện thoại (Termux) hoặc terminal. Cài đặt nhanh chỉ v
 curl -fsSL https://raw.githubusercontent.com/vietphamhoccode/Autorejoinmobile/main/install.sh | bash
 ```
 
-Trên Termux, trình cài tự động cài các gói còn thiếu (`bash`, `android-tools`, `python`, `python-pillow`, `tesseract`, `git`, `curl`), giữ nguyên `~/rejoin/config.json` khi cập nhật và tạo lệnh `rejoinon`.
+Trình cài **all-in-one**: nếu máy chưa có sẵn **Python**, **Pillow**, **Tesseract**, **ADB**, `git` hay `curl`, `install.sh` tự động cài đặt toàn bộ trên Termux (`pkg`) và các terminal khác (`apt`, `dnf`, `pacman`, `apk`, `brew`), giữ nguyên `~/rejoin/config.json` khi cập nhật và tạo lệnh `rejoinon`.
 
 Hoặc cài như Python module:
 

@@ -8,41 +8,102 @@ PREFIX="${PREFIX:-$HOME/.local}"
 dest="$HOME/rejoin"
 bin="$PREFIX/bin/rejoinon"
 
-is_termux=0
-if [[ -d /data/data/com.termux/files/usr ]] && command -v pkg >/dev/null 2>&1; then
-    is_termux=1
-fi
-
-install_termux_deps() {
-    local need=()
-    local pkg_map=(
-        "bash:bash"
-        "realpath:coreutils"
-        "grep:grep"
-        "adb:android-tools"
-        "python:python"
-        "tesseract:tesseract"
-        "curl:curl"
-        "git:git"
-    )
-    local entry cmd pkg_name
-    for entry in "${pkg_map[@]}"; do
-        cmd=${entry%%:*}
-        pkg_name=${entry##*:}
-        command -v "$cmd" >/dev/null 2>&1 || need+=("$pkg_name")
-    done
-    if ! python -c "import PIL.Image" >/dev/null 2>&1; then
-        need+=("python-pillow")
-    fi
-    if (( ${#need[@]} > 0 )); then
-        echo "Cài đặt gói phụ thuộc Termux: ${need[*]}"
-        pkg update -y
-        pkg install -y "${need[@]}"
+run_priv() {
+    if [[ $(id -u) -eq 0 ]]; then
+        "$@"
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo "$@"
+    else
+        echo "Cần quyền root hoặc sudo để chạy: $*" >&2
+        exit 1
     fi
 }
 
-if (( is_termux )) && [[ ${REJOIN_SKIP_DEPS:-0} != 1 ]]; then
-    install_termux_deps
+find_python() {
+    if command -v python >/dev/null 2>&1; then
+        command -v python
+    elif command -v python3 >/dev/null 2>&1; then
+        command -v python3
+    else
+        return 1
+    fi
+}
+
+install_deps() {
+    if [[ -d /data/data/com.termux/files/usr ]] && command -v pkg >/dev/null 2>&1; then
+        local need=()
+        local pkg_map=(
+            "bash:bash"
+            "realpath:coreutils"
+            "grep:grep"
+            "adb:android-tools"
+            "python:python"
+            "tesseract:tesseract"
+            "curl:curl"
+            "git:git"
+        )
+        local entry cmd pkg_name
+        for entry in "${pkg_map[@]}"; do
+            cmd=${entry%%:*}
+            pkg_name=${entry##*:}
+            command -v "$cmd" >/dev/null 2>&1 || need+=("$pkg_name")
+        done
+        if ! find_python >/dev/null 2>&1 || ! "$(find_python)" -c "import PIL.Image" >/dev/null 2>&1; then
+            need+=("python-pillow")
+        fi
+        if (( ${#need[@]} > 0 )); then
+            echo "Cài đặt all-in-one (Termux): ${need[*]}"
+            pkg update -y
+            pkg install -y "${need[@]}"
+        fi
+        return 0
+    fi
+
+    local missing_sys=0
+    find_python >/dev/null 2>&1 || missing_sys=1
+    command -v tesseract >/dev/null 2>&1 || missing_sys=1
+    command -v adb >/dev/null 2>&1 || missing_sys=1
+    command -v git >/dev/null 2>&1 || missing_sys=1
+    command -v curl >/dev/null 2>&1 || missing_sys=1
+    if (( missing_sys )) || ! "$(find_python)" -c "import PIL.Image" >/dev/null 2>&1; then
+        if command -v apt-get >/dev/null 2>&1; then
+            echo "Cài đặt all-in-one (apt)..."
+            run_priv apt-get update -y
+            run_priv apt-get install -y bash coreutils grep python3 python3-pip python3-pil tesseract-ocr android-tools-adb git curl
+        elif command -v dnf >/dev/null 2>&1; then
+            echo "Cài đặt all-in-one (dnf)..."
+            run_priv dnf install -y bash coreutils grep python3 python3-pip python3-pillow tesseract android-tools git curl
+        elif command -v pacman >/dev/null 2>&1; then
+            echo "Cài đặt all-in-one (pacman)..."
+            run_priv pacman -Sy --noconfirm --needed bash coreutils grep python python-pillow tesseract android-tools git curl
+        elif command -v apk >/dev/null 2>&1; then
+            echo "Cài đặt all-in-one (apk)..."
+            run_priv apk add --no-cache bash coreutils grep python3 py3-pip py3-pillow tesseract-ocr android-tools git curl
+        elif command -v brew >/dev/null 2>&1; then
+            echo "Cài đặt all-in-one (Homebrew)..."
+            brew install python tesseract android-platform-tools git curl
+        else
+            echo "Không nhận diện được trình quản lý gói. Hãy cài sẵn python3, pillow, tesseract, adb." >&2
+            exit 1
+        fi
+    fi
+
+    local py
+    py=$(find_python) || { echo "Không tìm thấy Python sau khi cài đặt." >&2; exit 1; }
+    if ! "$py" -c "import PIL.Image" >/dev/null 2>&1; then
+        echo "Cài đặt Pillow qua pip..."
+        "$py" -m pip install --user pillow >/dev/null 2>&1 || "$py" -m pip install --user --break-system-packages pillow
+    fi
+}
+
+if [[ ${REJOIN_SKIP_DEPS:-0} != 1 ]]; then
+    install_deps
+fi
+
+mkdir -p "$PREFIX/bin"
+if ! command -v python >/dev/null 2>&1 && command -v python3 >/dev/null 2>&1; then
+    ln -sf "$(command -v python3)" "$PREFIX/bin/python"
+    export PATH="$PREFIX/bin:$PATH"
 fi
 
 if [[ -e $bin ]] && ! grep -Fxq '# Termux Rejoin launcher' "$bin"; then
@@ -75,7 +136,7 @@ else
     fi
 fi
 
-mkdir -p "$dest" "$PREFIX/bin"
+mkdir -p "$dest"
 if [[ $src != "$(cd "$dest" && pwd -P)" ]]; then
     for name in rejoin.sh monitor.py vie.traineddata pyproject.toml; do
         [[ -f "$src/$name" ]] && cp "$src/$name" "$dest/$name"
@@ -85,15 +146,17 @@ if [[ $src != "$(cd "$dest" && pwd -P)" ]]; then
     [[ -f "$dest/config.json" ]] || cp "$src/config.json" "$dest/config.json"
 fi
 
-python "$dest/monitor.py" validate
+py_cmd=$(find_python)
+"$py_cmd" "$dest/monitor.py" validate
 
 tmp=$(mktemp "$PREFIX/bin/.rejoinon.XXXXXX")
-cat > "$tmp" <<'LAUNCH'
+cat > "$tmp" <<LAUNCH
 #!/usr/bin/env bash
 # Termux Rejoin launcher
-case ${1:-} in
-    '') exec bash "$HOME/rejoin/rejoin.sh" menu ;;
-    root|auto|packages|use|check|status|stop) exec bash "$HOME/rejoin/rejoin.sh" "$@" ;;
+export PATH="$PREFIX/bin:\$PATH"
+case \${1:-} in
+    '') exec bash "\$HOME/rejoin/rejoin.sh" menu ;;
+    root|auto|packages|use|check|status|stop) exec bash "\$HOME/rejoin/rejoin.sh" "\$@" ;;
     *) echo 'rejoinon [root | auto | packages | use PACKAGE | check | status | stop]' >&2; exit 1 ;;
 esac
 LAUNCH
