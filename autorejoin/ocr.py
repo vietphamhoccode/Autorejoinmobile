@@ -53,6 +53,54 @@ def locate(words, width, height, titles_only=False):
         return buttons[0]
 
 
+LOBBY_TOKENS = frozenset(
+    {
+        "home",
+        "trangchu",
+        "charts",
+        "bangxephang",
+        "avatar",
+        "hinhdaidien",
+        "discover",
+        "khampha",
+        "marketplace",
+    }
+)
+
+
+def _norm(token):
+    return re.sub(
+        "[^a-z0-9]",
+        "",
+        unicodedata.normalize("NFD", token.lower().replace("đ", "d")),
+    )
+
+
+def detect_lobby_or_kick(words, width, height):
+    """Detect if Roblox was kicked without Reconnect or fell back to the Lobby."""
+    if not words:
+        return None
+    if locate(words, width, height):
+        return None
+    if locate(words, width, height, titles_only=True):
+        return "kick"
+    found = set()
+    for i in range(len(words)):
+        w0, x, y, w, h = words[i]
+        joined = _norm(w0)
+        found.add(joined)
+        right = x + w
+        for token, a, b, c, d in words[i + 1 : i + 4]:
+            if abs(b + d / 2 - y - h / 2) > h * 0.65 or not -h <= a - right <= 2 * h:
+                break
+            right = a + c
+            joined += _norm(token)
+            found.add(joined)
+        if len(found & LOBBY_TOKENS) >= 2:
+            return "lobby"
+    return None
+
+
 def confirm(first, second):
     """Verify two consecutive OCR hits agree within 12px."""
     return bool(
@@ -70,7 +118,7 @@ def parse_tsv(data):
     return words
 
 
-def scan(run, guard):
+def scan(run, guard, state_out=None):
     """Capture screen via Android shell and run OCR to find Reconnect button."""
     raw = run(guard + " && screencap -p | base64")
     if not raw.strip():
@@ -108,6 +156,8 @@ def scan(run, guard):
         return parse_tsv(tsv)
 
     words = read(png)
+    if state_out is not None:
+        state_out[:] = [words, width, height]
     hit = locate(words, width, height)
     if hit or not locate(words, width, height, True):
         return hit
@@ -120,11 +170,14 @@ def scan(run, guard):
     crop = gray.crop((left, top, int(width * 0.74), int(height * 0.77)))
     crop.point(lambda v: 255 if v > 47 else 0).save(output, format="PNG")
     labels = [(s, x + left, y + top, w, h) for s, x, y, w, h in read(output.getvalue())]
-    return locate(words + labels, width, height)
+    all_words = words + labels
+    if state_out is not None:
+        state_out[:] = [all_words, width, height]
+    return locate(all_words, width, height)
 
 
 def watch(pkg, interval, cooldown, cmd, probe=False):
-    """Continuously scan foreground app for disconnect dialog and tap Reconnect."""
+    """Continuously scan foreground app for disconnect dialog or lobby fallback."""
     validate_package(pkg)
     parent = os.environ.get("REJOIN_PARENT")
 
@@ -137,6 +190,13 @@ def watch(pkg, interval, cooldown, cmd, probe=False):
         return p.stdout
 
     guard = "dumpsys window | grep 'mCurrentFocus=' | grep -Fq ' " + pkg + "/'"
+    grace_file = Path(f"running/starting.{pkg}")
+
+    def in_startup_grace():
+        try:
+            return grace_file.exists() and (time.time() - grace_file.stat().st_mtime) < 35
+        except OSError:
+            return False
 
     def log(msg):
         error = msg.startswith("Lỗi")
@@ -155,7 +215,8 @@ def watch(pkg, interval, cooldown, cmd, probe=False):
     errors = 0
     while True:
         try:
-            hit = scan(run, guard)
+            frame_info = []
+            hit = scan(run, guard, frame_info) if not probe else scan(run, guard)
             if probe:
                 print(
                     "Reconnect " + str(hit)
@@ -172,6 +233,18 @@ def watch(pkg, interval, cooldown, cmd, probe=False):
                         log("Đã bấm Reconnect")
                         time.sleep(cooldown)
                         continue
+            elif frame_info:
+                reason = detect_lobby_or_kick(*frame_info)
+                if reason == "kick" or (reason == "lobby" and not in_startup_grace()):
+                    time.sleep(2)
+                    second_info = []
+                    second_hit = scan(run, guard, second_info)
+                    if not second_hit and second_info and detect_lobby_or_kick(*second_info) == reason:
+                        if not Path("running/stop").exists():
+                            if b"KILLED" in run(f"am force-stop --user current {pkg} && echo KILLED"):
+                                log("Phát hiện văng sảnh/mất kết nối — đã kill tab game để mở lại")
+                                time.sleep(5)
+                                continue
             errors = 0
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             if probe:

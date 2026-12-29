@@ -234,13 +234,19 @@ supervise(){
             previous=running
             retry=0
             if [[ $kind == watch ]] || ((SECONDS<due)); then pause_for 2; continue; fi
-            action="am force-stop --user current $pkg && "
-            event LỊCH 36 "Đến giờ vào lại game."
+            action="force-stop"
+            event LỊCH 36 "Đến giờ vào lại game — kill tab game và mở lại."
+        fi
+        [[ ! -e "$lock/stop" ]] || break
+        if [[ -n $action ]]; then
+            remote "am force-stop --user current $pkg" || :
+            pause_for 1
         fi
         [[ ! -e "$lock/stop" ]] || break
         if resolve && [[ ! -e "$lock/stop" ]] &&
-           remote "${action}am start --user current -a android.intent.action.VIEW -d '$link' -p $pkg" &&
+           remote "am start --user current -a android.intent.action.VIEW -d '$link' -p $pkg" &&
            [[ $result == *Starting:* ]]; then
+            touch "$lock/starting.$pkg" 2>/dev/null || :
             event OK 32 "Đã gửi lệnh mở game."
             previous=starting
             retry=$((SECONDS+20))

@@ -65,4 +65,10 @@ class Tests(unittest.TestCase):
     def test_vn(self):
         row=lambda words,y:[(w,400+50*i,y,45,24) for i,w in enumerate(words.split())]
         self.assertIsNotNone(locate(row("Mất kết nối",200)+row("Kết nối lại",400),1000,600))
+    def test_lobby_and_kick(self):
+        from autorejoin.ocr import detect_lobby_or_kick
+        self.assertEqual(detect_lobby_or_kick([("Home",50,550,60,25),("Charts",200,550,70,25)],1000,600),"lobby")
+        self.assertEqual(detect_lobby_or_kick([("Trang",50,550,50,25),("chủ",110,550,40,25),("Hình",200,550,50,25),("đại",260,550,40,25),("diện",310,550,40,25)],1000,600),"lobby")
+        self.assertEqual(detect_lobby_or_kick([("Disconnected",400,200,200,50),("Leave",540,410,100,40)],1000,600),"kick")
+        self.assertIsNone(detect_lobby_or_kick(self.words,1000,600))
 if __name__=="__main__": unittest.main()
