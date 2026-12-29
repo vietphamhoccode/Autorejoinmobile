@@ -214,21 +214,27 @@ supervise(){
         fi
         if [[ $state == absent ]]; then
             if ((SECONDS<retry)); then pause_for 2; continue; fi
-            event CHỜ 33 "Roblox đã tắt. Kiểm tra lại sau 5 giây."
-            pause_for 5
-            process_state
-            if [[ $state == running ]]; then
-                event OK 32 "Hủy mở lại vì Roblox đã chạy."
-                previous=running
-                schedule
-                continue
-            elif [[ $state != absent ]]; then
-                event LỖI 31 "Chưa xác nhận được trạng thái. Tạm hoãn."
-                pause_for 3
-                continue
+            if [[ -e "$lock/killed.$pkg" ]]; then
+                rm -f "$lock/killed.$pkg"
+                action="force-stop"
+                event MỞ 36 "Đã kill tab game — mở lại ngay • $target"
+            else
+                event CHỜ 33 "Roblox đã tắt. Kiểm tra lại sau 5 giây."
+                pause_for 5
+                process_state
+                if [[ $state == running ]]; then
+                    event OK 32 "Hủy mở lại vì Roblox đã chạy."
+                    previous=running
+                    schedule
+                    continue
+                elif [[ $state != absent ]]; then
+                    event LỖI 31 "Chưa xác nhận được trạng thái. Tạm hoãn."
+                    pause_for 3
+                    continue
+                fi
+                action=''
+                event MỞ 36 "Mở lại Roblox • $target"
             fi
-            action=''
-            event MỞ 36 "Mở lại Roblox • $target"
         else
             [[ $previous == running ]] || event OK 32 "Roblox đang chạy."
             previous=running

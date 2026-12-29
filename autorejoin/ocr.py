@@ -64,6 +64,17 @@ LOBBY_TOKENS = frozenset(
         "discover",
         "khampha",
         "marketplace",
+        "continue",
+        "tieptuc",
+        "friends",
+        "banbe",
+        "recommended",
+        "dexuat",
+        "favorites",
+        "yeuthich",
+        "experiences",
+        "trainghiem",
+        "robux",
     }
 )
 
@@ -194,9 +205,22 @@ def watch(pkg, interval, cooldown, cmd, probe=False):
 
     def in_startup_grace():
         try:
-            return grace_file.exists() and (time.time() - grace_file.stat().st_mtime) < 35
+            return grace_file.exists() and (time.time() - grace_file.stat().st_mtime) < 20
         except OSError:
             return False
+
+    def kill_game(reason_msg):
+        if Path("running/stop").exists():
+            return False
+        if b"KILLED" in run(f"am force-stop --user current {pkg} && echo KILLED"):
+            try:
+                Path(f"running/killed.{pkg}").touch()
+            except OSError:
+                pass
+            log(reason_msg)
+            time.sleep(2)
+            return True
+        return False
 
     def log(msg):
         error = msg.startswith("Lỗi")
@@ -231,20 +255,24 @@ def watch(pkg, interval, cooldown, cmd, probe=False):
                     x, y = second
                     if b"TAPPED" in run(guard + f" && input tap {x} {y} && echo TAPPED"):
                         log("Đã bấm Reconnect")
-                        time.sleep(cooldown)
+                        time.sleep(min(cooldown, 8))
+                        post_info = []
+                        post_hit = scan(run, guard, post_info)
+                        if post_hit or (post_info and detect_lobby_or_kick(*post_info)):
+                            if kill_game("Reconnect thất bại/văng sảnh — đã kill tab game để mở lại"):
+                                continue
+                        elif cooldown > 8:
+                            time.sleep(cooldown - 8)
                         continue
             elif frame_info:
                 reason = detect_lobby_or_kick(*frame_info)
                 if reason == "kick" or (reason == "lobby" and not in_startup_grace()):
-                    time.sleep(2)
+                    time.sleep(1.5)
                     second_info = []
                     second_hit = scan(run, guard, second_info)
                     if not second_hit and second_info and detect_lobby_or_kick(*second_info) == reason:
-                        if not Path("running/stop").exists():
-                            if b"KILLED" in run(f"am force-stop --user current {pkg} && echo KILLED"):
-                                log("Phát hiện văng sảnh/mất kết nối — đã kill tab game để mở lại")
-                                time.sleep(5)
-                                continue
+                        if kill_game("Phát hiện văng sảnh/mất kết nối — đã kill tab game để mở lại"):
+                            continue
             errors = 0
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             if probe:
