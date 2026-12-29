@@ -1,5 +1,37 @@
 # Rejoin cho Termux & Terminal
 
+## Bản APK Android (không cần Termux)
+
+APK dựng sẵn nằm tại `dist/AutoRejoin.apk` (hoặc `android/app/build/outputs/apk/debug/app-debug.apk`). Cài trực tiếp lên điện thoại rồi mở ứng dụng **AutoRejoin**:
+
+- Không cần ADB, không cần root, không cần Shizuku.
+- Nhập package (mặc định `com.roblox.client`) hoặc bấm **CHỌN APP ĐÃ CÀI** để lấy danh sách ứng dụng đã cài (Roblox gốc, bản clone, app khác nhận link Roblox), tick **1 hoặc nhiều app** cùng lúc; mỗi app được theo dõi riêng, VIP link giữ đúng theo package khi chọn lại. Có thể nhập tay nhiều package cách nhau dấu phẩy.
+- Bấm **BẬT BÓNG LOG NỔI** (cấp quyền Hiển thị trên ứng dụng khác) để có bóng **LOG** nổi trên mọi app: kéo di chuyển, bấm vào để mở bảng log trực tiếp kèm nút **START** / **STOP** / **ẨN**. Tắt bằng nút **TẮT BÓNG LOG NỔI** trong app.
+- Bấm **NHẬP FILE APK** để chọn trực tiếp file APK kiểu clone (vd `DeltaQTSamehwidCloneVIP...apk`, package dạng `vip.xxxx`): app đọc tên package từ APK, cho **CÀI + THEO DÕI** (cài qua trình cài đặt hệ thống) hoặc **CHỈ THEO DÕI** nếu đã cài. Khi mở game, app ưu tiên deep link `roblox://...` bằng package đó; nếu bản clone không nhận deep link thì tự fallback mở bằng launcher activity của chính package đó.
+- Bấm **MỞ CÀI ĐẶT TRỢ NĂNG**, bật **AutoRejoin** trong Accessibility (Trợ năng), rồi quay lại ứng dụng.
+- Bấm **START TOOLS**, đồng ý hộp thoại chia sẻ màn hình của Android. **STOP** để dừng. Nhật ký hiển thị ngay trong ứng dụng.
+- OCR dùng ML Kit + MediaProjection chạy hoàn toàn trên máy (không gửi ảnh ra ngoài), nhận diện nút Reconnect / Kết nối lại và tự bấm bằng Accessibility.
+- **Chạy không cần màn hình**: bỏ tick OCR (hoặc từ chối hộp thoại quay màn hình), tool chạy headless — không xin MediaProjection, không chụp ảnh. Script Lua trong game báo disconnect qua cổng HTTP/file trigger; APK đóng tab và mở lại đúng package. Watchdog phía APK theo dõi heartbeat Lua: package đã từng gửi heartbeat mà im > 90s và đang ở màn hình (tab nền bị Android đóng băng không bị tính) thì tự đóng tab + mở lại, không cần nhìn màn hình. Máy chậm (UGPhone): mỗi lần mở game được giữ nguyên 120s khởi động, giữa hai lần mở lại cách nhau ít nhất 8s, script Lua quét mỗi 2.5s và chỉ báo disconnect sau 2 lần liên tiếp, nghỉ tối thiểu 30s giữa hai lần báo.
+- Đóng game trước khi mở lại được thực hiện bằng cách đưa game về nền rồi kết thúc tiến trình qua ActivityManager (Accessibility + quyền thường), không mở màn hình Cài đặt/Thông tin ứng dụng. Nếu máy chặn, tool vẫn mở lại trực tiếp bằng deep link.
+- Giữ màn hình mở khóa và đặt pin Không hạn chế cho AutoRejoin.
+
+Dựng lại APK:
+
+```bash
+cd android
+gradle assembleDebug
+```
+
+Mở ứng dụng, cấu hình giống `config.json` (package, VIP link, minutes, mode, auto_reconnect, scan_seconds, cooldown_seconds, backend) rồi bấm START.
+
+### Thư mục Autoexecute tùy chỉnh (Delta / Arc) và cổng điều khiển acc off
+
+- Mục **Thư mục Autoexecute** cho phép nhập tay, bấm **DELTA** / **ARC**, hoặc **CHỌN THƯ MỤC** để trỏ đúng thư mục Autoexecute của executor đang dùng (mặc định `/storage/emulated/0/Delta`). App ghi file `autorejoin_*.lua` vào thư mục đã chọn (và các thư mục con Autoexecute/autoexec nếu có) thay vì khoá cứng vào Delta.
+- Nút **TẠO SCRIPT LUA AUTO REJOIN** sinh script chỉ kiểm tra online/disconnect bằng CoreGui và báo cho app; **không teleport**, không tự vào server. Script gửi heartbeat online định kỳ (cổng HTTP hoặc `autorejoin_online_<package>.txt`) và báo offline qua cổng HTTP hoặc `autorejoin_trigger.txt`. Acc nào còn online thì giữ nguyên, không rejoin; acc nào offline mới bị tắt và mở lại đúng tab/app của acc đó.
+- Mục **Cổng điều khiển acc off (ON/OFF)** mở hoặc đóng cổng HTTP nội bộ `127.0.0.1:<port>` (mặc định 8765). Khi bật, script gọi `GET http://127.0.0.1:8765/disconnect?pkg=<package>&place=<placeId>`; công cụ khác cũng có thể gọi cùng URL, hoặc `POST /disconnect` với body `pkg=...&place=...` hoặc JSON `{"pkg":"...","place":123}`. Khi tắt, script dùng file trigger trong thư mục Autoexecute.
+
+## Bản Termux
+
 Chạy trên điện thoại (Termux) hoặc terminal. Cài đặt nhanh chỉ với 1 lệnh:
 
 ```bash

@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AUTOREJOIN"
+            android:textColor="@color/accent"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.12" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="#VIETPHAM  •  ROBLOX AUTO REJOIN"
+            android:textColor="@color/muted"
+            android:textSize="12sp"
+            android:letterSpacing="0.06" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Chưa chạy"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView style="@style/Label" android:text="Ứng dụng theo dõi (chọn 1 hoặc nhiều app, hoặc nhập package cách nhau dấu phẩy)" />
+            <EditText
+                android:id="@+id/etPackage"
+                style="@style/Input"
+                android:hint="com.roblox.client"
+                android:inputType="textNoSuggestions" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnPickApp"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/input_bg"
+                    android:text="CHỌN APP ĐÃ CÀI"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnPickApk"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/input_bg"
+                    android:text="NHẬP FILE APK"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="App đã chọn sẽ được theo dõi riêng (mở lại, Reconnect OCR và VIP link theo đúng thứ tự)."
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+
+            <TextView style="@style/Label" android:text="Link VIP (cách nhau dấu phẩy, để trống = công khai)" />
+            <EditText
+                android:id="@+id/etVip"
+                style="@style/Input"
+                android:hint="https://www.roblox.com/share?code=..."
+                android:inputType="textUri" />
+
+            <TextView style="@style/Label" android:text="Place ID" />
+            <EditText
+                android:id="@+id/etPlace"
+                style="@style/Input"
+                android:inputType="number"
+                android:maxLength="19" />
+
+            <TextView style="@style/Label" android:text="Thời gian rejoin (phút, 1–1440)" />
+            <EditText
+                android:id="@+id/etMinutes"
+                style="@style/Input"
+                android:inputType="number"
+                android:maxLength="4" />
+
+            <TextView style="@style/Label" android:text="Chế độ" />
+            <Spinner
+                android:id="@+id/spMode"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/input_bg"
+                android:entries="@array/modes"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
+
+            <TextView style="@style/Label" android:text="Accessibility (bắt buộc — không cần root/ADB/Shizuku)" />
+            <Button
+                android:id="@+id/btnAccessibility"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@drawable/input_bg"
+                android:text="MỞ CÀI ĐẶT TRỢ NĂNG"
+                android:textColor="@color/accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvAccStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Trạng thái: chưa bật"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
+
+            <CheckBox
+                android:id="@+id/cbAuto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:buttonTint="@color/accent"
+                android:text="Tự bấm Reconnect bằng OCR (cần quay màn hình; bỏ tick để chạy không màn hình)"
+                android:textColor="@color/text"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/Label" android:text="Quét mỗi (giây)" />
+                    <EditText
+                        android:id="@+id/etScan"
+                        style="@style/Input"
+                        android:inputType="number"
+                        android:maxLength="3" />
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="10dp"
+                    android:layout_height="1dp" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView style="@style/Label" android:text="Nghỉ sau bấm (giây)" />
+                    <EditText
+                        android:id="@+id/etCooldown"
+                        style="@style/Input"
+                        android:inputType="number"
+                        android:maxLength="4" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnStart"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/btn_start_bg"
+                    android:text="START TOOLS"
+                    android:textColor="#04140F"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="10dp"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnStop"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="0.55"
+                    android:background="@drawable/btn_stop_bg"
+                    android:text="STOP"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnBubble"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/input_bg"
+                android:text="BẬT BÓNG LOG NỔI"
+                android:textColor="@color/accent"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvBubbleHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Bóng nổi hiện log + nút START/STOP trên mọi ứng dụng. Cần quyền Hiển thị trên ứng dụng khác."
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+
+            <TextView style="@style/Label" android:text="Thư mục Autoexecute (Delta / Arc / tùy chỉnh)" />
+            <EditText
+                android:id="@+id/etLuaDir"
+                style="@style/Input"
+                android:hint="/storage/emulated/0/Delta"
+                android:inputType="textNoSuggestions" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnPickDir"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1.4"
+                    android:background="@drawable/input_bg"
+                    android:text="CHỌN THƯ MỤC"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnPresetDelta"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="0.7"
+                    android:background="@drawable/input_bg"
+                    android:text="DELTA"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnPresetArc"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="0.7"
+                    android:background="@drawable/input_bg"
+                    android:text="ARC"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Chọn hoặc nhập đúng thư mục Autoexecute của executor bạn dùng. App ghi script .lua vào đây thay vì khoá cứng vào Delta."
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btnLua"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/input_bg"
+                android:text="TẠO SCRIPT LUA AUTO REJOIN"
+                android:textColor="@color/accent"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Script chỉ kiểm tra online/disconnect và báo cho app (không teleport, không tự vào server). Acc nào còn online thì giữ nguyên; acc nào offline mới tắt &amp; mở lại tab acc đó."
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+
+            <TextView style="@style/Label" android:text="Cổng điều khiển acc off (ON/OFF, HTTP 127.0.0.1)" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etPort"
+                    style="@style/Input"
+                    android:layout_width="0dp"
+                    android:layout_weight="0.6"
+                    android:hint="8765"
+                    android:inputType="number"
+                    android:maxLength="5" />
+
+                <Space
+                    android:layout_width="8dp"
+                    android:layout_height="1dp" />
+
+                <Button
+                    android:id="@+id/btnPort"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1.6"
+                    android:background="@drawable/input_bg"
+                    android:text="MỞ CỔNG (OFF)"
+                    android:textColor="@color/accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvPortHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Bật để script Lua gửi tín hiệu disconnect qua HTTP 127.0.0.1. Tắt = chỉ dùng file trigger trong thư mục Autoexecute."
+                android:textColor="@color/muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="6dp"
+            android:text="NHẬT KÝ"
+            android:textColor="@color/muted"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.1" />
+
+        <TextView
+            android:id="@+id/tvLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card_bg"
+            android:fontFamily="monospace"
+            android:padding="12dp"
+            android:text="Chưa có nhật ký."
+            android:textColor="#9FB0C3"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center"
+            android:text="Không cần ADB, root hay Shizuku. Bật Accessibility rồi bấm START. Không cần quay màn hình nếu dùng script Lua (bỏ tick OCR) — tool dựa vào cổng/file trigger + heartbeat để đóng tab và mở lại game."
+            android:textColor="@color/muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+</ScrollView>

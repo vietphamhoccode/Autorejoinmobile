@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoRejoin</string>
+    <string name="accessibility_desc">Tự bấm nút Reconnect, vuốt/chạm thay người dùng và đóng ứng dụng game để mở lại link. Không mở màn hình Cài đặt, không đọc hay gửi dữ liệu ra ngoài.</string>
+    <string-array name="modes">
+        <item>loop</item>
+        <item>once</item>
+        <item>watch</item>
+    </string-array>
+</resources>
